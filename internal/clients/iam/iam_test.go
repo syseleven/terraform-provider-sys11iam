@@ -995,6 +995,54 @@ func (suite *RestClientIAMTestSuite) TestGetProjectS3UserSuccess() {
 	mockServer.HasExpectedRequests()
 }
 
+func (suite *RestClientIAMTestSuite) TestGetProjectS3UserByNameSuccess() {
+	method := http.MethodGet
+	url := "/v3/orgs/1/projects/1/s3-users"
+	status := http.StatusOK
+	expected := IAMProjectS3User{ID: "2", Name: "testuser1", Description: "testuser 1"}
+	other := IAMProjectS3User{ID: "1", Name: "testuser2", Description: "testuser 2"}
+	sampleResponse, err := json.Marshal([]IAMProjectS3User{other, expected})
+	mockServer := responses.NewMockServer(
+		&suite.Suite,
+		responses.Expect(method, url).
+			WithHeaders(map[string]string{
+				"Authorization": "Bearer testtoken",
+			}).
+			ReturnWithCode(status).
+			ReturnWithBody([]byte(sampleResponse)),
+	)
+	defer mockServer.Close()
+	client := NewClient(mockServer.URL, 0).WithBearerToken("testtoken")
+
+	ret, err := client.GetProjectS3UserByName("1", "1", "testuser1")
+	suite.NoError(err)
+	suite.Equal(expected, ret)
+	mockServer.HasExpectedRequests()
+}
+
+func (suite *RestClientIAMTestSuite) TestGetProjectS3UserByNameNotFound() {
+	method := http.MethodGet
+	url := "/v3/orgs/1/projects/1/s3-users"
+	status := http.StatusOK
+	sampleResponse, err := json.Marshal([]IAMProjectS3User{{ID: "1", Name: "tests3user"}})
+	mockServer := responses.NewMockServer(
+		&suite.Suite,
+		responses.Expect(method, url).
+			WithHeaders(map[string]string{
+				"Authorization": "Bearer testtoken",
+			}).
+			ReturnWithCode(status).
+			ReturnWithBody([]byte(sampleResponse)),
+	)
+	defer mockServer.Close()
+	client := NewClient(mockServer.URL, 0).WithBearerToken("testtoken")
+
+	ret, err := client.GetProjectS3UserByName("1", "1", "testuser1")
+	suite.NoError(err)
+	suite.Equal(IAMProjectS3User{}, ret)
+	mockServer.HasExpectedRequests()
+}
+
 func (suite *RestClientIAMTestSuite) TestGetProjectS3UserKeySuccess() {
 	method := http.MethodGet
 	url := "/v3/orgs/1/projects/1/s3-users/1/ec2-credentials/1"

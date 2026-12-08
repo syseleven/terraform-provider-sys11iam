@@ -68,6 +68,7 @@ data "sys11iam_organization" "testorg" {
 | [`sys11iam_organization_team_membership`](docs/resources/sys11iam_organization_team_membership.md) | Team membership of a user or service account |
 | [`sys11iam_organization` (data source)](docs/data-sources/sys11iam_organization.md) | Look up an organization by its `id` or `name` |
 | [`sys11iam_organization_project` (data source)](docs/data-sources/sys11iam_organization_project.md) | Look up a project by its `id` within an organization |
+| [`sys11iam_organization_project_s3_user` (data source)](docs/data-sources/sys11iam_organization_project_s3_user.md) | Look up an S3 user by `name` within an organization project |
 
 ## Upgrading from v1.x to v3
 

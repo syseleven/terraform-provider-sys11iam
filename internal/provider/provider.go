@@ -259,6 +259,7 @@ func (p *sys11IamProvider) DataSources(ctx context.Context) []func() datasource.
 	return []func() datasource.DataSource{
 		NewOrganizationDataSource,
 		NewProjectDataSource,
+		NewProjectS3UserDataSource,
 	}
 }
 

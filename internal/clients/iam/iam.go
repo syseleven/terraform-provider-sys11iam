@@ -558,6 +558,7 @@ type IAMClient interface {
 	RemoveServiceAccountFromTeam(org_id string, team_id string, sa_id string) error
 
 	GetProjectS3User(org_id string, project_id string, id string) (IAMProjectS3User, error)
+	GetProjectS3UserByName(org_id string, project_id string, name string) (IAMProjectS3User, error)
 	CreateProjectS3User(org_id string, project_id, name string, description string) (IAMProjectS3User, error)
 	UpdateProjectS3User(org_id string, project_id string, s3user_id string, name string, description string) (IAMProjectS3User, error)
 	DeleteProjectS3User(org_id string, project_id string, id string) error
@@ -1908,15 +1909,15 @@ func (c *Client) DeleteProjectTeamMembership(org_id string, project_id string, t
 
 // project s3user memberships
 
-func (c *Client) GetProjectS3User(org_id string, project_id string, id string) (IAMProjectS3User, error) {
+func (c *Client) getProjectS3Users(org_id string, project_id string) ([]IAMProjectS3User, error) {
 	path := fmt.Sprintf(IAMProjectS3UsersEndpoint, org_id, project_id)
 	response, err := c.client.NewRequest(http.MethodGet, path).Do()
 	if err != nil {
-		return IAMProjectS3User{}, errors.Trace(fmt.Errorf(GetProjectS3UserError, err.Error()))
+		return nil, errors.Trace(fmt.Errorf(GetProjectS3UserError, err.Error()))
 	}
 	err = c.checkResponse(response)
 	if err != nil {
-		return IAMProjectS3User{}, errors.Trace(fmt.Errorf(GetProjectS3UserError, err.Error()))
+		return nil, errors.Trace(fmt.Errorf(GetProjectS3UserError, err.Error()))
 	}
 
 	var iamProjectS3Users []IAMProjectS3User
@@ -1926,11 +1927,35 @@ func (c *Client) GetProjectS3User(org_id string, project_id string, id string) (
 		if respErr != nil {
 			body = "unable to parse body"
 		}
-		return IAMProjectS3User{}, errors.Trace(fmt.Errorf("%s (code: %d, body: %s)", err.Error(), response.StatusCode, body))
+		return nil, errors.Trace(fmt.Errorf("%s (code: %d, body: %s)", err.Error(), response.StatusCode, body))
+	}
+
+	return iamProjectS3Users, nil
+}
+
+func (c *Client) GetProjectS3User(org_id string, project_id string, id string) (IAMProjectS3User, error) {
+	iamProjectS3Users, err := c.getProjectS3Users(org_id, project_id)
+	if err != nil {
+		return IAMProjectS3User{}, err
 	}
 
 	for _, ips := range iamProjectS3Users {
 		if ips.ID == id {
+			return ips, nil
+		}
+	}
+
+	return IAMProjectS3User{}, nil
+}
+
+func (c *Client) GetProjectS3UserByName(org_id string, project_id string, name string) (IAMProjectS3User, error) {
+	iamProjectS3Users, err := c.getProjectS3Users(org_id, project_id)
+	if err != nil {
+		return IAMProjectS3User{}, err
+	}
+
+	for _, ips := range iamProjectS3Users {
+		if ips.Name == name {
 			return ips, nil
 		}
 	}

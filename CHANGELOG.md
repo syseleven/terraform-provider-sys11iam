@@ -2,6 +2,12 @@
 
 Notable changes to the `syseleven/sys11iam` Terraform provider are documented in this file.
 
+## [Unreleased]
+
+### Features
+
+* New `sys11iam_organization_project_s3_user` data source to look up an S3 user by name within an organization project.
+
 ## [3.0.0]
 
 Version 3 targets the new SysEleven IAM API (glue v3) and restructures the project-scoped resources under their
