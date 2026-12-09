@@ -1020,6 +1020,32 @@ func (suite *RestClientIAMTestSuite) TestGetProjectS3UserByNameSuccess() {
 	mockServer.HasExpectedRequests()
 }
 
+func (suite *RestClientIAMTestSuite) TestGetProjectS3UserByNameMultipleMatches() {
+	method := http.MethodGet
+	url := "/v3/orgs/1/projects/1/s3-users"
+	sampleResponse, err := json.Marshal([]IAMProjectS3User{
+		{ID: "1", Name: "testuser1"},
+		{ID: "2", Name: "testuser1"},
+	})
+	suite.NoError(err)
+	mockServer := responses.NewMockServer(
+		&suite.Suite,
+		responses.Expect(method, url).
+			WithHeaders(map[string]string{
+				"Authorization": "Bearer testtoken",
+			}).
+			ReturnWithCode(http.StatusOK).
+			ReturnWithBody(sampleResponse),
+	)
+	defer mockServer.Close()
+	client := NewClient(mockServer.URL, 0).WithBearerToken("testtoken")
+
+	ret, err := client.GetProjectS3UserByName("1", "1", "testuser1")
+	suite.ErrorContains(err, "multiple S3 users found with name")
+	suite.Equal(IAMProjectS3User{}, ret)
+	mockServer.HasExpectedRequests()
+}
+
 func (suite *RestClientIAMTestSuite) TestGetProjectS3UserByNameNotFound() {
 	method := http.MethodGet
 	url := "/v3/orgs/1/projects/1/s3-users"
