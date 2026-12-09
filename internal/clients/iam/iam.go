@@ -1954,13 +1954,17 @@ func (c *Client) GetProjectS3UserByName(org_id string, project_id string, name s
 		return IAMProjectS3User{}, err
 	}
 
+	var matchingUser IAMProjectS3User
 	for _, ips := range iamProjectS3Users {
 		if ips.Name == name {
-			return ips, nil
+			if matchingUser.ID != "" {
+				return IAMProjectS3User{}, fmt.Errorf("multiple S3 users found with name %q", name)
+			}
+			matchingUser = ips
 		}
 	}
 
-	return IAMProjectS3User{}, nil
+	return matchingUser, nil
 }
 
 func (c *Client) CreateProjectS3User(org_id string, project_id, name string, description string) (IAMProjectS3User, error) {
